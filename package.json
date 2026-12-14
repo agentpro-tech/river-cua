@@ -1,0 +1,82 @@
+{
+  "name": "river-cua",
+  "version": "4.5.0",
+  "description": "RIVER CUA 4.5 — Realtime Intelligence, Vision, Execution, Reasoning. Cross-platform macOS, Windows (native UIAutomation + Win32 + remote Session-1 VM) & Android ADB Computer Use MCP server: CIE-Lab K-Means++ Color-Layer Artistic Painter, Hybrid Capability Router, Closed-Loop Critic (<0.5ms), Continuous Stream Engine, Multi-Window Swarm Scheduler, Spatial Drawing (ui_draw), System 1 Auto-Compiled Skill Cache, and 9-Provider System 1.5 Fast Planner.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Agent Pro Tech",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/agentpro-tech/river-cua.git"
+  },
+  "homepage": "https://github.com/agentpro-tech/river-cua#readme",
+  "bugs": {
+    "url": "https://github.com/agentpro-tech/river-cua/issues"
+  },
+  "main": "index.js",
+  "bin": {
+    "river-cua": "bin/river-cua.js",
+    "river-cua-mcp": "bin/river-cua.js"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "server/",
+    "templates/",
+    "native/river-ax.swift",
+    "native/river-core-v2.swift",
+    "native/river-vdisplay.m",
+    "native/river-win-core.cs",
+    "native/build.sh",
+    "native/build-win.ps1",
+    "scripts/postinstall.mjs",
+    "docker/",
+    "index.js",
+    "SKILL.md",
+    "README.md",
+    "LICENSE",
+    "THIRD-PARTY-NOTICES.md"
+  ],
+  "scripts": {
+    "build:native": "sh native/build.sh",
+    "build:win": "powershell -NoProfile -ExecutionPolicy Bypass -File native/build-win.ps1",
+    "postinstall": "node scripts/postinstall.mjs",
+    "mcp": "node bin/river-cua.js mcp",
+    "doctor": "node bin/river-cua.js doctor",
+    "providers": "node bin/river-cua.js providers",
+    "test": "node test/unit.test.mjs",
+    "test:hygiene": "node test/hygiene-public.test.mjs",
+    "test:security": "node test/security-standalone.test.mjs",
+    "test:all": "node test/unit.test.mjs && node test/polite-hid-ocr.test.mjs && node test/v43-upgrades.test.mjs && node test/v44-color-painter.test.mjs && node test/v45-windows.test.mjs && node test/security-standalone.test.mjs && node test/hygiene-public.test.mjs",
+    "test:e2e": "node test/e2e-standalone.mjs"
+  },
+  "dependencies": {
+    "yaml": "^2.9.1"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "os": [
+    "darwin",
+    "win32",
+    "linux"
+  ],
+  "keywords": [
+    "mcp",
+    "computer-use",
+    "cua",
+    "macos",
+    "windows",
+    "android",
+    "claude",
+    "openai",
+    "gemini",
+    "grok",
+    "muse",
+    "ollama",
+    "accessibility",
+    "uiautomation",
+    "automation",
+    "river-cua"
+  ]
+}

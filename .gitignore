@@ -1,0 +1,10 @@
+node_modules/
+native/build/
+.env
+.env.*
+*.log
+*.tgz
+.DS_Store
+data/
+templates/cua/
+*.bak*

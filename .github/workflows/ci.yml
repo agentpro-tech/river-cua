@@ -1,0 +1,83 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  hygiene-and-linux:
+    name: Hygiene, Pack & Linux Client
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: node bin/river-cua.js doctor --json
+      - run: npm run test:all
+
+  macos:
+    name: macOS Native Build & Standalone Suite
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Verify native macOS binaries built
+        run: |
+          test -x native/build/river-ax
+          test -x native/build/river-core-v2
+          test -x native/build/river-vdisplay
+      - run: npm run test:all
+      - name: Verify clean npm tarball install & build
+        run: |
+          TMP="$(mktemp -d)"
+          TGZ="$(npm pack --pack-destination "$TMP" | tail -n 1)"
+          mkdir -p "$TMP/pkg"
+          tar -xzf "$TMP/$TGZ" -C "$TMP/pkg" --strip-components=1
+          cd "$TMP/pkg"
+          npm install --no-audit --no-fund
+          test -x native/build/river-ax
+          test -x native/build/river-core-v2
+          test -x native/build/river-vdisplay
+          node bin/river-cua.js tools | node -e 'const j=JSON.parse(require("fs").readFileSync(0,"utf8")); if(j.mode!=="standalone"||j.tools.length<7) process.exit(1);'
+
+  windows:
+    name: Windows Native Build, Live Ping & Standalone Suite
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Verify native river-win-core.exe built
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "native\build\river-win-core.exe")) { throw "river-win-core.exe missing" }
+      - name: Run river-cua doctor --json (live stdio ping on Windows)
+        shell: pwsh
+        run: node bin/river-cua.js doctor --json
+      - run: npm run test:all
+      - name: Verify clean npm tarball install & Windows live ping
+        shell: pwsh
+        run: |
+          $tmp = Join-Path $env:TEMP ("river-cua-win-sim-" + [guid]::NewGuid().ToString("N"))
+          New-Item -ItemType Directory -Path $tmp | Out-Null
+          $tgz = (npm pack --pack-destination $tmp | Select-Object -Last 1).Trim()
+          $pkg = Join-Path $tmp "pkg"
+          New-Item -ItemType Directory -Path $pkg | Out-Null
+          tar -xzf (Join-Path $tmp $tgz) -C $pkg --strip-components=1
+          Push-Location $pkg
+          npm install --no-audit --no-fund
+          node bin/river-cua.js doctor --json
+          Pop-Location
+          Remove-Item -Recurse -Force $tmp
